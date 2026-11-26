@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixShrink Image Tools</title>
+<meta name="description" content="Free online image tools: compress, convert HEIC to JPG, PNG, WebP, BMP, ICO, resize, crop, rotate, watermark, image to PDF and more. Runs in your browser — nothing is uploaded.">
+<meta name="keywords" content="image compressor, heic to jpg, convert image, png to jpg, jpg to png, webp to jpg, image to bmp, resize image, crop image, image to pdf, favicon generator, remove exif, image to base64">
+<link rel="canonical" href="https://example.com/">
+<meta property="og:title" content="PixShrink – Free Image Tools">
+<meta property="og:description" content="Compress, convert, resize, crop and more. Private: nothing is uploaded.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Every PixShrink tool works inside your browser. Your files never leave your device."}},
+{"@type":"Question","name":"How do I convert iPhone HEIC photos to JPG?","acceptedAnswer":{"@type":"Answer","text":"Open the Convert tool, choose JPG and drop your HEIC photos. They are converted on your device and can be downloaded one by one or as a ZIP."}},
+{"@type":"Question","name":"How do I compress an image to 100KB?","acceptedAnswer":{"@type":"Answer","text":"In the Compress tool tick Target file size, enter 100 KB and drop your image. Quality and, if needed, dimensions are lowered until it fits."}},
+{"@type":"Question","name":"Can I combine several images into one PDF?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open Image to PDF, drop your images in page order and download a single PDF."}}
+]}
+</script>
+<style>
+/* VOICE everyday utility, quick and trustworthy
+   IDEA a print shop counter: one tray of photos, a rack of tools, finished files stamped with their savings
+   PICTURE the tray (drop zone or loaded thumbnails / live editor) and the results list with savings bars
+   COLOUR pale pink ground, ink, teal for action, claret for savings
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT laptop: tool rack row, tray + settings side by side, results full width; phone: rack scrolls, tray, settings, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff8f5,#271d19);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#5d5450,#b9aaa4);--line:light-dark(#e9c6bc,#43332d);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#ff6f97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 10px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.logo svg{width:28px;height:28px}
+header>a.top{color:var(--ink);font-weight:600;text-decoration:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
+.tabs a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:14px 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.tool{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage{display:grid;gap:12px}
+.drop{border:2px dashed var(--teal);border-radius:16px;background:var(--card);min-height:300px;display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;transition:background .15s}
+.stage.over .drop,.stage.over .inputs{background:color-mix(in srgb,var(--teal) 14%,var(--card))}
+.drop:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.drop svg{width:120px;height:96px;margin-bottom:10px}
+.drop strong{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.drop span{color:var(--mute);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--teal);color:#fff;font:600 16px "Libre Franklin",sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.drop .btn{margin-top:16px}
+.inputs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.inputs .row{margin-bottom:10px}
+.inputs .hint{margin:0}
+ul.thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);cursor:pointer;outline-offset:2px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.on{outline:3px solid var(--teal)}
+.th.bad{outline:2px solid var(--claret)}
+.th .x{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.th.add{display:grid;place-items:center;border:2px dashed var(--teal);background:transparent;color:var(--teal);font-weight:800;font-size:30px}
+.ed{display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.edin{position:relative;display:inline-block;max-width:100%;overflow:hidden;line-height:0;user-select:none}
+.edin img{display:block;max-width:100%;max-height:60vh}
+.ed.pick img{cursor:crosshair}
+.box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.5);cursor:move;touch-action:none;outline:1px solid rgba(0,0,0,.4)}
+.box:focus-visible{border-color:var(--teal)}
+.box::before,.box::after{content:"";position:absolute;inset:33.3% 0;border-block:1px solid rgba(255,255,255,.45);pointer-events:none}
+.box::after{inset:0 33.3%;border-block:0;border-inline:1px solid rgba(255,255,255,.45)}
+.hd{position:absolute;right:-12px;bottom:-12px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--teal);cursor:nwse-resize;touch-action:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:18px;margin:0}
+.panel h3{font-size:15px;margin:0}
+.f{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1 1 auto;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:600 15px "Libre Franklin",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.row output{font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+select,input[type=number],input[type=text]{width:100%;min-height:44px;font:16px "Libre Franklin",sans-serif;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=color]{width:64px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
+select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+input:disabled,select:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.unit{display:flex;gap:8px;align-items:center}
+.unit span{font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+.pick{display:flex;align-items:center;gap:12px}
+.sw{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/14px 14px;flex:none}
+.pick b{font-size:20px;font-variant-numeric:tabular-nums}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pal button{min-height:56px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font:600 12px "Libre Franklin",sans-serif;display:flex;align-items:flex-end;justify-content:center;padding:4px}
+.pal button span{background:rgba(255,255,255,.85);color:#1a1817;border-radius:4px;padding:0 4px}
+.res{margin:26px 0 8px}
+.sum{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;border-top:3px solid var(--ink);padding-top:14px}
+.big{font-size:clamp(34px,6vw,54px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--claret);font-variant-numeric:tabular-nums}
+.sum p{margin:6px 0 0;color:var(--mute)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+ul.list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.item img,.ph{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--line)}
+.ph{display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--claret)}
+.item.txt{grid-template-columns:minmax(0,1fr) auto}
+.item textarea{width:100%;margin-top:6px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px;resize:vertical}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--claret);border-radius:4px;transition:width .4s}
+.pct{font-weight:800;color:var(--claret)}
+.err{color:var(--claret);font-weight:600}
+.ad{min-height:100px;margin:22px 0;display:none}
+section.info{margin:44px 0 20px}
+section.info h2,.faq h2{font-size:28px;letter-spacing:-.02em;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
+.grid a{display:block;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.grid a b{display:block;font-size:17px}
+.grid a span{color:var(--mute);font-size:14px}
+.grid a:hover{border-color:var(--teal)}
+.faq{margin:30px 0 40px}
+.faq details{border-top:1px solid var(--line);padding:14px 0}
+.faq summary{font-weight:600;cursor:pointer;min-height:28px}
+.faq details p{color:var(--mute);margin:8px 0 0}
+footer{border-top:3px solid var(--ink);padding:18px 0 32px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--ink)}
+@media(max-width:780px){.tool{grid-template-columns:minmax(0,1fr)}.drop{min-height:220px}header>a.top{display:none}}
+@media(max-width:480px){.item{grid-template-columns:52px minmax(0,1fr)}.item img,.ph{width:52px;height:52px}.item>.btn{grid-column:1/-1}.item.txt{grid-template-columns:minmax(0,1fr)}.item.txt>.btn{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.bar i,.drop{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#compress"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="var(--teal)"/><path d="M8 10h12M10 14h8M12 18h4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>PixShrink</a>
+  <a class="top" href="#all-tools">All tools</a>
+</header>
+<nav class="tabs" id="tabs" aria-label="Image tools"></nav>
+
+<main>
+<h1 id="h1">Compress images without losing quality</h1>
+<p class="lede" id="lede"></p>
+
+<div class="tool">
+  <div class="stage" id="stage">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose images">
+      <div>
+        <svg viewBox="0 0 120 96" aria-hidden="true">
+          <rect x="14" y="16" width="64" height="52" rx="6" fill="color-mix(in srgb,var(--teal) 25%,transparent)"/>
+          <rect x="26" y="26" width="64" height="52" rx="6" fill="var(--card)" stroke="var(--teal)" stroke-width="3"/>
+          <circle cx="44" cy="42" r="6" fill="var(--claret)"/>
+          <path d="M30 74l18-18 12 12 10-8 18 14z" fill="var(--teal)"/>
+          <path d="M100 30v30m-9-9l9 9 9-9" stroke="var(--claret)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>Drop images here</strong>
+        <span>or paste with Ctrl+V · JPG, PNG, WebP, HEIC, GIF, BMP, SVG, AVIF</span><br>
+        <button class="btn" type="button" id="pick">Choose images</button>
+      </div>
+    </div>
+    <div class="ed" id="ed" hidden>
+      <div class="edin" id="edin"><img id="edImg" alt="Selected image"><div class="box" id="box" tabindex="0" aria-label="Crop area, use arrow keys to move"><div class="hd" id="hd"></div></div></div>
+    </div>
+    <div class="inputs" id="inputs" hidden>
+      <div class="row"><b id="inCount">0 images</b><button class="btn ghost" type="button" id="clearIn">Remove all</button></div>
+      <ul class="thumbs" id="thumbs"></ul>
+      <p class="hint" id="selHint"></p>
+    </div>
+    <input type="file" id="file" accept="image/*,.heic,.heif,.avif,.svg,.bmp,.ico" multiple hidden>
+  </div>
+  <div class="panel" id="panel" aria-label="Settings"></div>
+</div>
+
+<div class="ad" id="ad-top"><!-- Ad slot: paste your AdSense <ins> code here and remove display:none --></div>
+
+<section class="res" id="res" aria-live="polite">
+  <div class="sum">
+    <div><div class="big" id="big">0%</div><p id="sumTxt">Add images to get started.</p></div>
+    <div class="acts">
+      <button class="btn" type="button" id="all" disabled>Download</button>
+    </div>
+  </div>
+  <ul class="list" id="list"></ul>
+</section>
+
+<div class="ad" id="ad-mid"><!-- Ad slot --></div>
+
+<section class="info" id="all-tools">
+  <h2>Every image tool in one place</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="faq" id="faq">
+  <h2>Questions</h2>
+  <details><summary>Are my images uploaded to a server?</summary><p>No. Every tool runs inside your browser. Your files never leave your device, which also makes it fast on slow connections.</p></details>
+  <details><summary>How do I convert iPhone HEIC photos to JPG?</summary><p>Open Convert, choose JPG and drop your HEIC photos. Safari reads them directly; on other browsers a small converter loads the first time you add a HEIC file.</p></details>
+  <details><summary>How do I compress an image to 100KB?</summary><p>In Compress, tick Target file size, enter 100 and drop your image. Quality and, if needed, dimensions are lowered until the file fits.</p></details>
+  <details><summary>Which format gives the smallest file?</summary><p>WebP and AVIF are usually 25–50% smaller than JPG at the same visual quality. Use JPG when a website or form only accepts JPG.</p></details>
+  <details><summary>Can I make a passport-size photo?</summary><p>Use Crop with the 35:45 passport ratio, then Resize with the Passport preset (413 × 531 px, which prints at 35 × 45 mm at 300 dpi).</p></details>
+  <details><summary>Can I combine several images into one PDF?</summary><p>Yes. Open Image to PDF and drop your images. Pages follow the order you added them.</p></details>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 PixShrink. Free online image tools.</span>
+  <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a></span>
+</footer>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const panel = $('panel'), list = $('list'), file = $('file'), stageEl = $('stage');
+const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const ZIP_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const F = {jpg:'image/jpeg', png:'image/png', webp:'image/webp', bmp:'image/bmp', ico:'image/x-icon', avif:'image/avif'};
+const EXT = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/bmp':'bmp','image/x-icon':'ico','image/avif':'avif'};
+const VIEWABLE = ['image/jpeg','image/png','image/webp','image/avif','image/gif'];
+
+let items = [], outs = [], sel = null, uid = 0, seq = 0, timer, tool, crop = null, cropFor = null, avifOK = false;
+const st = {}, D = {};
+const g = id => id in st ? st[id] : D[id];
+
+/* ---------- helpers ---------- */
+const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(b < 10240 ? 1 : 0) + ' KB' : (b/1048576).toFixed(2) + ' MB';
+const base = n => n.replace(/\.[^.]+$/, '');
+const hex = (r, gg, b) => '#' + [r, gg, b].map(v => v.toString(16).padStart(2, '0')).join('');
+const libs = {};
+const lib = u => libs[u] || (libs[u] = new Promise((res, rej) => {
+  const s = document.createElement('script'); s.src = u; s.onload = res;
+  s.onerror = () => { delete libs[u]; rej(new Error('Could not load a helper. Check your internet connection.')); };
+  document.head.appendChild(s);
+}));
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const toBlob = (c, t, q) => new Promise(r => c.toBlob(r, t, q));
+const readURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+const isHeic = f => /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
+function download(url, name){ const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+async function copy(t, btn){
+  try { await navigator.clipboard.writeText(t); }
+  catch(e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(_) {} ta.remove(); }
+  if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1200); }
+}
+
+/* ---------- decode any image to a drawable source ---------- */
+function viaImg(blob){
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(blob);
+    img.onload = () => {
+      URL.revokeObjectURL(u);
+      const w = img.naturalWidth || 1024, h = img.naturalHeight || 1024;
+      const c = canvas(w, h); c.getContext('2d').drawImage(img, 0, 0, w, h); res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('unreadable')); };
+    img.src = u;
+  });
+}
+async function decode(f){
+  if (window.createImageBitmap && !/svg/.test(f.type)) { try { return await createImageBitmap(f, {imageOrientation:'from-image'}); } catch(e) {} }
+  try { return await viaImg(f); } catch(e) {}
+  if (isHeic(f)) {
+    await lib(HEIC_LIB);
+    let b = await window.heic2any({blob:f, toType:'image/png'});
+    if (Array.isArray(b)) b = b[0];
+    return await viaImg(b);
+  }
+  throw new Error(/tiff?$/i.test(f.name) ? 'TIFF opens in Safari only.' : 'This format cannot be read by your browser.');
+}
+
+/* ---------- drawing & encoding ---------- */
+function draw(src, o = {}){
+  const cr = o.crop || {x:0, y:0, w:src.width, h:src.height};
+  const W = Math.max(1, Math.round(o.outW || cr.w)), H = Math.max(1, Math.round(o.outH || cr.h));
+  const r = (((o.rot || 0) % 360) + 360) % 360, cw = r % 180 ? H : W, ch = r % 180 ? W : H;
+  const c = canvas(cw, ch), x = c.getContext('2d');
+  if (o.bg) { x.fillStyle = o.bg; x.fillRect(0, 0, cw, ch); }
+  x.save(); x.translate(cw/2, ch/2); x.rotate(r * Math.PI / 180); x.scale(o.fh ? -1 : 1, o.fv ? -1 : 1);
+  if (o.blur) x.filter = 'blur(' + o.blur + 'px)';
+  x.imageSmoothingQuality = 'high';
+  let s = cr, dw = W, dh = H;
+  if (o.fit === 'contain') { const k = Math.min(W/cr.w, H/cr.h); dw = cr.w*k; dh = cr.h*k; }
+  else if (o.fit === 'cover') { const k = Math.max(W/cr.w, H/cr.h), vw = W/k, vh = H/k; s = {x:cr.x+(cr.w-vw)/2, y:cr.y+(cr.h-vh)/2, w:vw, h:vh}; }
+  x.drawImage(src, s.x, s.y, s.w, s.h, -dw/2, -dh/2, dw, dh);
+  x.restore();
+  if (o.adj) adjust(c, o.adj);
+  if (o.post) o.post(x, cw, ch);
+  return c;
+}
+function adjust(c, a){
+  const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+  const br = a.br/100, co = a.co/100, sa = a.gr ? 0 : a.sa/100;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = (d[i]*br - 128)*co + 128, gn = (d[i+1]*br - 128)*co + 128, bu = (d[i+2]*br - 128)*co + 128;
+    const l = .2126*r + .7152*gn + .0722*bu;
+    r = l + (r-l)*sa; gn = l + (gn-l)*sa; bu = l + (bu-l)*sa;
+    if (a.sp) { const R = r, G = gn, B = bu; r = .393*R + .769*G + .189*B; gn = .349*R + .686*G + .168*B; bu = .272*R + .534*G + .131*B; }
+    if (a.inv) { r = 255-r; gn = 255-gn; bu = 255-bu; }
+    d[i] = r; d[i+1] = gn; d[i+2] = bu;
+  }
+  x.putImageData(im, 0, 0);
+}
+function bmp(c){
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  const rs = (w*3 + 3) & ~3, size = 54 + rs*h, buf = new ArrayBuffer(size), v = new DataView(buf), u = new Uint8Array(buf);
+  v.setUint16(0, 0x4d42, true); v.setUint32(2, size, true); v.setUint32(10, 54, true); v.setUint32(14, 40, true);
+  v.setInt32(18, w, true); v.setInt32(22, h, true); v.setUint16(26, 1, true); v.setUint16(28, 24, true);
+  v.setUint32(34, rs*h, true); v.setInt32(38, 2835, true); v.setInt32(42, 2835, true);
+  for (let y = 0; y < h; y++) { let o = 54 + (h-1-y)*rs; for (let x = 0; x < w; x++) { const i = (y*w + x)*4; u[o++] = d[i+2]; u[o++] = d[i+1]; u[o++] = d[i]; } }
+  return new Blob([buf], {type:'image/bmp'});
+}
+async function ico(cs){
+  const pngs = await Promise.all(cs.map(c => toBlob(c, 'image/png').then(b => b.arrayBuffer())));
+  let off = 6 + 16*cs.length; const head = new ArrayBuffer(off), v = new DataView(head);
+  v.setUint16(2, 1, true); v.setUint16(4, cs.length, true);
+  pngs.forEach((p, i) => { const c = cs[i], e = 6 + 16*i;
+    v.setUint8(e, c.width >= 256 ? 0 : c.width); v.setUint8(e+1, c.height >= 256 ? 0 : c.height);
+    v.setUint16(e+4, 1, true); v.setUint16(e+6, 32, true); v.setUint32(e+8, p.byteLength, true); v.setUint32(e+12, off, true); off += p.byteLength; });
+  return new Blob([head, ...pngs], {type:'image/x-icon'});
+}
+async function encode(c, type, q = .92){
+  if (type === 'image/bmp') return bmp(c);
+  if (type === 'image/x-icon') return ico([c]);
+  const b = await toBlob(c, type, q);
+  if (!b || (type !== 'image/png' && b.type !== type)) throw new Error(EXT[type].toUpperCase() + ' output is not supported in this browser.');
+  return b;
+}
+const flat = t => t === 'image/jpeg' || t === 'image/bmp';
+function keepType(it){ const t = it.file.type; return ['image/jpeg','image/png','image/webp'].includes(t) ? t : (/gif|svg|icon/.test(t) ? 'image/png' : 'image/jpeg'); }
+const outType = (ch, it) => ch === 'keep' ? keepType(it) : F[ch];
+function out(it, c, blob, type, suffix, extra){ return Object.assign({name: base(it.file.name) + suffix + '.' + EXT[type], blob, w:c.width, h:c.height, before:it.file.size, thumb:it.thumb}, extra); }
+async function simple(it, opts, suffix, type = keepType(it), q = .92){
+  const c = draw(it.src, Object.assign({bg: flat(type) ? '#ffffff' : null}, opts));
+  return out(it, c, await encode(c, type, q), type, suffix);
+}
+
+/* ---------- settings UI builders ---------- */
+const ui = {
+  seg:(id, l, opts, d) => (D[id] = d, `<div><span class="f" id="${id}L">${l}</span><div class="seg" role="group" aria-labelledby="${id}L" data-seg="${id}">${opts.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>`),
+  rng:(id, l, min, max, d, u = '%') => (D[id] = d, `<div><div class="row"><label class="f" for="${id}">${l}</label><output data-for="${id}" data-u="${u}"></output></div><input type="range" id="${id}" min="${min}" max="${max}" value="${d}"></div>`),
+  sel:(id, l, opts, d) => (D[id] = d, `<div><label class="f" for="${id}">${l}</label><select id="${id}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`),
+  num:(id, l, d, u) => (D[id] = d, `<div><label class="f" for="${id}">${l}</label><div class="unit"><input type="number" id="${id}" min="1" value="${d}">${u ? `<span>${u}</span>` : ''}</div></div>`),
+  chk:(id, l, d = false) => (D[id] = d, `<label class="chk"><input type="checkbox" id="${id}"> ${l}</label>`),
+  txt:(id, l, d) => (D[id] = d, `<div><label class="f" for="${id}">${l}</label><input type="text" id="${id}"></div>`),
+  col:(id, l, d) => (D[id] = d, `<div><label class="f" for="${id}">${l}</label><input type="color" id="${id}"></div>`),
+  note: t => `<p class="hint">${t}</p>`
+};
+const FMTS = () => [['jpg','JPG'],['png','PNG'],['webp','WebP'],['bmp','BMP'],['ico','ICO']].concat(avifOK ? [['avif','AVIF']] : []);
+const ASPECT = [['free','Free'],['1:1','1:1'],['4:5','4:5'],['3:2','3:2'],['16:9','16:9'],['9:16','9:16'],['35:45','Passport']];
+const PRESETS = [['','Choose a preset…'],['1080x1080','Instagram post 1080 × 1080'],['1080x1350','Instagram portrait 1080 × 1350'],['1080x1920','Story / Reel 1080 × 1920'],['1280x720','YouTube thumbnail 1280 × 720'],['500x500','WhatsApp DP 500 × 500'],['413x531','Passport 35 × 45 mm (300 dpi)'],['1920x1080','Full HD 1920 × 1080'],['1584x396','LinkedIn banner 1584 × 396']];
+const FILTERS = {none:{abr:100,aco:100,asa:100,agr:false,asp:false,ainv:false,abl:0}, bw:{abr:100,aco:115,asa:100,agr:true,asp:false,ainv:false,abl:0}, vintage:{abr:105,aco:90,asa:80,agr:false,asp:true,ainv:false,abl:0}, vivid:{abr:105,aco:115,asa:140,agr:false,asp:false,ainv:false,abl:0}, faded:{abr:110,aco:80,asa:70,agr:false,asp:false,ainv:false,abl:0}};
+
+/* ---------- tools ---------- */
+const T = [
+{ id:'compress', nav:'Compress', h1:'Compress images without losing quality', title:'Compress Image Online', lede:'Shrink JPG, PNG and WebP files in seconds, or squeeze them under an exact size like 100 KB.', scope:'each',
+  panel:() => ui.seg('cf','Output format',[['keep','Same'],['jpg','JPG'],['webp','WebP'],['png','PNG']],'keep') + ui.rng('cq','Quality',10,100,75) +
+    ui.sel('cmw','Max width',[['0','Keep original'],['3840','3840 px (4K)'],['1920','1920 px (Full HD)'],['1280','1280 px'],['800','800 px'],['400','400 px']],'1920') +
+    `<div>${ui.chk('ct','Target file size')}${ui.num('ctk','',100,'KB').replace('<label class="f" for="ctk"></label>','')}${ui.note('For forms that say "max 100 KB" or "under 50 KB".')}</div>`,
+  sync(){ $('ctk').disabled = !g('ct'); $('cq').disabled = g('cf') === 'png'; },
+  async run(it){
+    const src = it.src, type = outType(g('cf'), it), mw = +g('cmw');
+    let scale = mw && src.width > mw ? mw/src.width : 1;
+    const mk = (s, q) => { const c = draw(src, {outW:src.width*s, outH:src.height*s, bg: flat(type) ? '#fff' : null}); return encode(c, type, q).then(b => ({c, b})); };
+    if (!g('ct')) {
+      const {c, b} = await mk(scale, g('cq')/100);
+      if (b.size >= it.file.size && scale === 1 && it.file.type === type) return out(it, c, it.file, type, '', {name:it.file.name, note: type === 'image/png' ? 'PNG is lossless. Pick WebP or JPG, or a smaller max width, to shrink it' : 'Already optimised, kept original'});
+      return out(it, c, b, type, '-min');
+    }
+    const limit = Math.max(5, +g('ctk') || 100) * 1024; let best;
+    for (let round = 0; round < 8; round++) {
+      if (type === 'image/png') { best = await mk(scale); if (best.b.size <= limit) return out(it, best.c, best.b, type, '-min'); }
+      else {
+        let lo = .05, hi = .95, found = null;
+        for (let i = 0; i < 7; i++) { const mid = (lo+hi)/2, r = await mk(scale, mid); if (r.b.size <= limit) { found = r; lo = mid; } else { hi = mid; best = r; } }
+        if (found) return out(it, found.c, found.b, type, '-min');
+      }
+      scale *= .8;
+    }
+    return out(it, best.c, best.b, type, '-min', {note:'Could not reach target'});
+  }},
+{ id:'convert', nav:'Convert', h1:'Convert images: HEIC, PNG, WebP to JPG and more', title:'Convert HEIC, PNG, WebP to JPG', lede:'Turn iPhone HEIC photos and any other image into JPG, PNG, WebP, BMP, ICO' + ' or AVIF, all at once.', scope:'each',
+  panel:() => ui.seg('vf','Convert to',FMTS(),'jpg') + ui.rng('vq','Quality',10,100,92) + ui.col('vbg','Background for transparent areas',"#ffffff") + ui.note('Used for JPG and BMP, which cannot be transparent. Converting also strips EXIF and location data.'),
+  sync(){ $('vq').disabled = !['jpg','webp','avif'].includes(g('vf')); $('vbg').disabled = !['jpg','bmp'].includes(g('vf')); },
+  async run(it){
+    const type = F[g('vf')];
+    if (type === 'image/x-icon') {
+      const cs = [256,48,32,16].map(n => draw(it.src, {outW:n, outH:n, fit:'contain'}));
+      return out(it, cs[0], await ico(cs), type, '', {note:'Contains 16, 32, 48 and 256 px'});
+    }
+    const c = draw(it.src, {bg: flat(type) ? g('vbg') : null});
+    return out(it, c, await encode(c, type, g('vq')/100), type, '');
+  }},
+{ id:'resize', nav:'Resize', h1:'Resize images to any size', title:'Resize Image Online', lede:'Set exact pixels or a percentage, or use presets for Instagram, YouTube, WhatsApp and passport photos.', scope:'each',
+  panel:() => ui.sel('rpre','Preset',PRESETS,'') + ui.seg('rm','Resize by',[['px','Pixels'],['%','Percent']],'px') +
+    `<div class="two">${ui.num('rw','Width',1280,'px')}${ui.num('rh','Height','','px')}</div>` + ui.chk('rl','Keep aspect ratio',true) +
+    ui.sel('rfit','When the shape changes',[['cover','Fill and crop edges'],['contain','Fit inside, add borders'],['stretch','Stretch']],'cover') + ui.rng('rp','Scale',5,200,50),
+  change(id){ if (id === 'rpre' && g('rpre')) { const [w, h] = g('rpre').split('x'); Object.assign(st, {rm:'px', rw:w, rh:h, rl:false, rfit:'cover'}); } else if (id !== 'rpre') st.rpre = ''; },
+  sync(){ const px = g('rm') === 'px'; for (const i of ['rw','rh','rl']) $(i).disabled = !px; $('rp').disabled = px; $('rfit').disabled = !px || g('rl'); },
+  async run(it){
+    const W0 = it.src.width, H0 = it.src.height; let W, H, fit = 'stretch';
+    if (g('rm') === '%') { const p = (+g('rp'))/100; W = W0*p; H = H0*p; }
+    else { const w = +g('rw') || 0, h = +g('rh') || 0;
+      if (g('rl')) { if (w) { W = w; H = w*H0/W0; } else if (h) { H = h; W = h*W0/H0; } else { W = W0; H = H0; } }
+      else { W = w || W0; H = h || H0; fit = g('rfit'); } }
+    W = Math.round(W); H = Math.round(H);
+    if (W*H > 60e6) throw new Error('That size is too large for a browser.');
+    return simple(it, {outW:W, outH:H, fit}, '-' + W + 'x' + H);
+  }},
+{ id:'crop', nav:'Crop', h1:'Crop images precisely', title:'Crop Image Online', lede:'Drag the box to frame your shot. Pick a ratio for Instagram, YouTube or a passport photo.', scope:'selected', stage:'crop',
+  panel:() => ui.seg('ka','Aspect ratio',ASPECT,'free') + `<div class="row"><span class="f">Output size</span><output id="cinfo"></output></div>` + ui.note('Drag inside the box to move it and pull the round handle to resize. Arrow keys nudge it.'),
+  change(id){ if (id === 'ka') resetCrop(); },
+  async run(it){
+    const W = it.src.width, H = it.src.height, c = crop || {x:0, y:0, w:1, h:1};
+    return simple(it, {crop:{x:c.x*W, y:c.y*H, w:c.w*W, h:c.h*H}}, '-crop');
+  }},
+{ id:'rotate', nav:'Rotate & flip', h1:'Rotate and flip images', title:'Rotate Image Online', lede:'Turn sideways photos upright or mirror them. Applies to every image you add.', scope:'each',
+  panel:() => (D.rot = 0, D.fh = false, D.fv = false, `<div class="btns"><button class="btn ghost" type="button" data-act="l">Rotate left</button><button class="btn ghost" type="button" data-act="r">Rotate right</button><button class="btn ghost" type="button" data-act="h">Flip horizontal</button><button class="btn ghost" type="button" data-act="v">Flip vertical</button></div><div class="row"><span class="f">Current</span><output id="rinfo"></output></div><button class="btn ghost" type="button" data-act="reset">Reset</button>`),
+  act(a){ if (a === 'l') st.rot = (g('rot') + 270) % 360; if (a === 'r') st.rot = (g('rot') + 90) % 360; if (a === 'h') st.fh = !g('fh'); if (a === 'v') st.fv = !g('fv'); if (a === 'reset') Object.assign(st, {rot:0, fh:false, fv:false}); },
+  sync(){ $('rinfo').textContent = g('rot') + '°' + (g('fh') ? ' · mirrored' : '') + (g('fv') ? ' · flipped' : ''); },
+  run: it => simple(it, {rot:g('rot'), fh:g('fh'), fv:g('fv')}, '-rotated') },
+{ id:'filters', nav:'Filters', h1:'Adjust and add filters', title:'Photo Filters Online', lede:'Brightness, contrast, saturation, black and white, sepia, blur and one-tap looks.', scope:'each',
+  panel:() => ui.sel('apre','Look',[['','Custom'],['none','Original'],['bw','Black & white'],['vintage','Vintage'],['vivid','Vivid'],['faded','Faded']],'') +
+    ui.rng('abr','Brightness',0,200,100) + ui.rng('aco','Contrast',0,200,100) + ui.rng('asa','Saturation',0,200,100) + ui.rng('abl','Blur',0,20,0,' px') +
+    ui.chk('agr','Black & white') + ui.chk('asp','Sepia') + ui.chk('ainv','Invert colours'),
+  change(id){ if (id === 'apre' && g('apre')) Object.assign(st, FILTERS[g('apre')]); else if (id !== 'apre') st.apre = ''; },
+  run: it => simple(it, {blur:+g('abl') * Math.max(1, it.src.width/1200), adj:{br:+g('abr'), co:+g('aco'), sa:+g('asa'), gr:g('agr'), sp:g('asp'), inv:g('ainv')}}, '-edit') },
+{ id:'watermark', nav:'Watermark', h1:'Add a text watermark', title:'Add Watermark to Photo', lede:'Protect your photos with your name or handle, in a corner or tiled across the image.', scope:'each',
+  panel:() => ui.txt('wt','Text','© yourname') + ui.sel('wp','Position',[['br','Bottom right'],['bl','Bottom left'],['tr','Top right'],['tl','Top left'],['c','Centre'],['tile','Tiled across']],'br') +
+    ui.rng('ws','Size',2,20,5) + ui.rng('wo','Opacity',10,100,60) + ui.col('wc','Colour','#ffffff'),
+  run: it => simple(it, {post:(x, w, h) => {
+    const t = g('wt'); if (!t) return;
+    const fs = Math.max(10, w*g('ws')/100), m = fs*.8, p = g('wp');
+    x.font = '700 ' + fs + 'px "Libre Franklin",sans-serif'; x.fillStyle = g('wc'); x.globalAlpha = g('wo')/100; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = fs*.15; const tw = x.measureText(t).width;
+    if (p === 'tile') { x.save(); x.translate(w/2, h/2); x.rotate(-Math.PI/6); for (let yy = -h; yy < h; yy += fs*3) for (let xx = -w; xx < w; xx += tw + fs*2) x.fillText(t, xx, yy); x.restore(); }
+    else x.fillText(t, p.includes('l') ? m : p.includes('r') ? w - m - tw : (w - tw)/2, p.includes('t') ? m + fs/2 : p.includes('b') ? h - m - fs/2 : h/2);
+    x.globalAlpha = 1; x.shadowBlur = 0;
+  }}, '-wm') },
+{ id:'pdf', nav:'Image to PDF', h1:'Convert images to one PDF', title:'Image to PDF Converter', lede:'Combine photos, scans and screenshots into a single PDF. Perfect for documents and forms.', scope:'all',
+  panel:() => ui.sel('ps','Page size',[['a4','A4'],['letter','US Letter'],['fit','Same as image']],'a4') + ui.sel('po','Orientation',[['auto','Automatic'],['portrait','Portrait'],['landscape','Landscape']],'auto') +
+    ui.sel('pm','Margin',[['0','None'],['10','Small (10 mm)'],['20','Large (20 mm)']],'10') + ui.rng('pq','Image quality',30,100,85) + ui.note('Pages follow the order you added images.'),
+  async run(its){
+    await lib(PDF_LIB); const {jsPDF} = window.jspdf; let doc; const mm = +g('pm');
+    for (const it of its) {
+      const k = Math.min(1, 2400/Math.max(it.src.width, it.src.height));
+      const c = draw(it.src, {outW:it.src.width*k, outH:it.src.height*k, bg:'#fff'}), url = c.toDataURL('image/jpeg', g('pq')/100);
+      let fmt = g('ps'), or = g('po') === 'auto' ? (c.width > c.height ? 'l' : 'p') : g('po')[0];
+      if (fmt === 'fit') { const pw = it.src.width*.2646 + 2*mm, ph = it.src.height*.2646 + 2*mm; fmt = [pw, ph]; or = pw > ph ? 'l' : 'p'; }
+      if (!doc) doc = new jsPDF({unit:'mm', format:fmt, orientation:or}); else doc.addPage(fmt, or);
+      const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), s = Math.min((PW - 2*mm)/c.width, (PH - 2*mm)/c.height);
+      doc.addImage(url, 'JPEG', (PW - c.width*s)/2, (PH - c.height*s)/2, c.width*s, c.height*s);
+    }
+    return {name:'images.pdf', blob:doc.output('blob'), note:its.length + (its.length === 1 ? ' page' : ' pages'), label:'PDF', before:its.reduce((a, i) => a + i.file.size, 0)};
+  }},
+{ id:'favicon', nav:'Favicon', h1:'Make a favicon for your website', title:'Favicon Generator', lede:'Create favicon.ico plus app icons from any logo or photo, with the HTML to paste in your site.', scope:'selected',
+  panel:() => ui.sel('ffit','Shape',[['cover','Fill the square'],['contain','Fit inside the square']],'cover') + ui.chk('fbgOn','Solid background') + ui.col('fbg','Background colour','#ffffff') + ui.note('Uses the selected image. A square logo works best.'),
+  sync(){ $('fbg').disabled = !g('fbgOn'); },
+  async run(it){
+    const sq = n => draw(it.src, {outW:n, outH:n, fit:g('ffit'), bg:g('fbgOn') ? g('fbg') : null});
+    const png = async (n, name) => { const c = sq(n), b = await toBlob(c, 'image/png'); return {name, blob:b, w:n, h:n}; };
+    const icoBlob = await ico([sq(16), sq(32), sq(48)]);
+    return [{name:'favicon.ico', blob:icoBlob, w:48, h:48, note:'Contains 16, 32 and 48 px', thumb:it.thumb}, await png(180, 'apple-touch-icon.png'), await png(192, 'icon-192.png'), await png(512, 'icon-512.png'),
+      {name:'Paste inside <head>', text:'<link rel="icon" href="/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">'}];
+  }},
+{ id:'exif', nav:'Remove EXIF', h1:'Remove EXIF and location from photos', title:'Remove EXIF Data Online', lede:'Photos can hide your GPS location, phone model and date. Strip it all before you share.', scope:'each',
+  panel:() => ui.rng('eq','Quality',60,100,95) + ui.note('Each image is redrawn without its metadata. Orientation is fixed first so nothing turns sideways.'),
+  async run(it){
+    const b = new Uint8Array(await it.file.slice(0, 262144).arrayBuffer()); let found = false;
+    for (let i = 0; i < b.length - 4 && !found; i++) if ((b[i] === 69 || b[i] === 101) && (b[i+1] === 120 || b[i+1] === 88) && (b[i+2] === 105 || b[i+2] === 73) && (b[i+3] === 102 || b[i+3] === 70)) found = true;
+    const o = await simple(it, {}, '-clean', keepType(it), g('eq')/100);
+    o.note = found ? 'Metadata found and removed' : 'No metadata found, cleaned anyway'; return o;
+  }},
+{ id:'picker', nav:'Color picker', h1:'Pick colours from an image', title:'Image Color Picker', lede:'Tap anywhere on your image to get its HEX and RGB code, and see its main colour palette.', scope:'none', stage:'pick',
+  panel:() => `<div class="pick"><div class="sw" id="pSw"></div><div><b id="pHex">Tap the image</b><div class="meta" id="pRgb"></div></div></div><button class="btn ghost" type="button" data-act="copy" id="pCopy" disabled>Copy HEX</button><h3>Palette</h3><div class="pal" id="pal"></div>${ui.note('Tap a swatch to copy its code.')}`,
+  act(a){ if (a === 'copy' && st.pick) copy(st.pick, $('pCopy')); },
+  sync(){ if (st.pick) { $('pSw').style.background = st.pick; $('pHex').textContent = st.pick.toUpperCase(); $('pRgb').textContent = st.pickRgb; $('pCopy').disabled = false; } } },
+{ id:'base64', nav:'Base64', h1:'Convert images to Base64', title:'Image to Base64', lede:'Get a data URL, HTML img tag or CSS background for embedding images straight into code.', scope:'each',
+  panel:() => ui.sel('bo','Output as',[['data','Data URL'],['img','HTML <img> tag'],['css','CSS background']],'data') + ui.sel('bf','Encode',[['orig','Original file'],['webp','As WebP (smaller)'],['jpg','As JPG']],'orig') + ui.note('Base64 is about 33% bigger than the file. Best for small icons and logos.'),
+  async run(it){
+    let blob = it.file;
+    if (g('bf') !== 'orig' || isHeic(it.file)) { const t = F[g('bf')] || 'image/jpeg', c = draw(it.src, {bg: flat(t) ? '#fff' : null}); blob = await encode(c, t, .85); }
+    const url = await readURL(blob), o = g('bo');
+    const text = o === 'img' ? `<img src="${url}" alt="">` : o === 'css' ? `background-image: url("${url}");` : url;
+    return {name:it.file.name, text, note:fmtSize(text.length) + ' of text' + (text.length > 1048576 ? ' · large, a normal file is better' : '')};
+  }}
+];
+
+/* ---------- panel state ---------- */
+function sync(){
+  for (const el of panel.querySelectorAll('input,select')) { if (el === document.activeElement) continue; const v = g(el.id); if (el.type === 'checkbox') el.checked = !!v; else if (v !== undefined) el.value = v; }
+  for (const s of panel.querySelectorAll('[data-seg]')) for (const b of s.children) b.setAttribute('aria-pressed', b.dataset.v === String(g(s.dataset.seg)));
+  for (const o of panel.querySelectorAll('output[data-for]')) o.textContent = g(o.dataset.for) + o.dataset.u;
+  tool.sync && tool.sync();
+}
+function after(id){ tool.change && tool.change(id); sync(); if (tool.stage) stage(); schedule(); }
+panel.addEventListener('input', e => { const el = e.target; if (!el.id) return; st[el.id] = el.type === 'checkbox' ? el.checked : el.value; after(el.id); });
+panel.addEventListener('click', e => {
+  const sw = e.target.closest('.pal button'); if (sw) { copy(sw.dataset.hex, sw.querySelector('span')); return; }
+  const b = e.target.closest('button'); if (!b) return; const s = b.closest('[data-seg]');
+  if (s) { st[s.dataset.seg] = b.dataset.v; after(s.dataset.seg); }
+  else if (b.dataset.act) { tool.act(b.dataset.act); if (b.dataset.act !== 'copy') after(); }
+});
+
+/* ---------- inputs & stage ---------- */
+const selItem = () => items.find(i => i.id === sel && i.src) || items.find(i => i.src);
+function view(it){
+  if (!it.view) { const k = Math.min(1, 1400/Math.max(it.src.width, it.src.height)); it.view = draw(it.src, {outW:it.src.width*k, outH:it.src.height*k}).toDataURL('image/png'); }
+  return it.view;
+}
+function stage(){
+  $('drop').hidden = items.length > 0; $('inputs').hidden = !items.length;
+  $('inCount').textContent = items.length + (items.length === 1 ? ' image' : ' images');
+  const it = selItem(); if (it) sel = it.id;
+  const lis = items.map(i => {
+    const li = document.createElement('li'); li.className = 'th' + (i.id === sel ? ' on' : '') + (i.error ? ' bad' : ''); li.dataset.id = i.id; li.title = i.error || i.file.name; li.tabIndex = 0;
+    const im = document.createElement('img'); im.alt = ''; if (i.thumb) im.src = i.thumb;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + i.file.name);
+    li.append(im, x); return li;
+  });
+  const add = document.createElement('li'); add.className = 'th add'; add.textContent = '+'; add.tabIndex = 0; add.title = 'Add more images'; add.dataset.add = '1';
+  $('thumbs').replaceChildren(...lis, add);
+  $('selHint').textContent = tool.scope === 'selected' || tool.stage ? 'Tap a thumbnail to choose which image to use.' : tool.scope === 'all' ? 'Every image becomes a page, in this order.' : 'Every image gets the same settings.';
+  const ed = $('ed'); ed.hidden = !(tool.stage && it); ed.classList.toggle('pick', tool.stage === 'pick');
+  if (!ed.hidden) {
+    $('edImg').src = view(it); $('box').hidden = tool.stage !== 'crop';
+    if (tool.stage === 'crop') { if (cropFor !== it.id || !crop) resetCrop(); paintBox(); }
+    if (tool.stage === 'pick') palette(it);
+  }
+}
+function remove(id){ const i = items.findIndex(x => x.id === id); if (i < 0) return; items[i].src?.close?.(); items.splice(i, 1); if (sel === id) sel = null; stage(); schedule(); }
+$('thumbs').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (li.dataset.add) { file.click(); return; }
+  const id = +li.dataset.id;
+  if (e.target.closest('.x')) { remove(id); return; }
+  sel = id; stage(); if (tool.scope === 'selected') schedule();
+});
+$('thumbs').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li')) { e.preventDefault(); e.target.click(); } });
+$('clearIn').addEventListener('click', () => { items.forEach(i => i.src?.close?.()); items = []; sel = null; crop = null; stage(); process(); });
+
+async function addFiles(files){
+  const fs = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif|avif|svg|bmp|ico|tiff?)$/i.test(f.name));
+  if (!fs.length) return;
+  const fresh = fs.map(f => ({id:++uid, file:f})); items.push(...fresh); stage();
+  for (const it of fresh) {
+    try {
+      it.src = await decode(it.file);
+      const k = Math.min(1, 160/Math.max(it.src.width, it.src.height));
+      it.thumb = draw(it.src, {outW:it.src.width*k, outH:it.src.height*k}).toDataURL('image/png');
+    } catch(e) { it.error = e.message; }
+    stage();
+  }
+  process();
+}
+const drop = $('drop');
+drop.addEventListener('click', e => { if (e.target.id !== 'pick') file.click(); });
+$('pick').addEventListener('click', e => { e.stopPropagation(); file.click(); });
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+file.addEventListener('change', () => { addFiles(file.files); file.value = ''; });
+['dragenter','dragover'].forEach(t => stageEl.addEventListener(t, e => { e.preventDefault(); stageEl.classList.add('over'); }));
+['dragleave','drop'].forEach(t => stageEl.addEventListener(t, e => { e.preventDefault(); stageEl.classList.remove('over'); }));
+stageEl.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+window.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) addFiles(f); });
+
+/* ---------- crop box ---------- */
+function ratio(){ const a = g('ka'); if (!a || a === 'free') return 0; const [p, q] = a.split(':').map(Number); return p/q; }
+function resetCrop(){
+  const it = selItem(); if (!it) return; const W = it.src.width, H = it.src.height, k = ratio();
+  let w = .8, h = .8;
+  if (k) { w = .9; h = w*W/(k*H); if (h > .9) { h = .9; w = h*k*H/W; } }
+  crop = {x:(1-w)/2, y:(1-h)/2, w, h}; cropFor = it.id; paintBox();
+}
+function paintBox(){
+  const b = $('box'); if (!crop) return;
+  Object.assign(b.style, {left:crop.x*100 + '%', top:crop.y*100 + '%', width:crop.w*100 + '%', height:crop.h*100 + '%'});
+  const it = selItem(), ci = $('cinfo'); if (it && ci) ci.textContent = Math.round(crop.w*it.src.width) + ' × ' + Math.round(crop.h*it.src.height) + ' px';
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let drag = null;
+$('box').addEventListener('pointerdown', e => { drag = {mode: e.target.id === 'hd' ? 'size' : 'move', x:e.clientX, y:e.clientY, c:Object.assign({}, crop)}; $('box').setPointerCapture(e.pointerId); e.preventDefault(); });
+$('box').addEventListener('pointermove', e => {
+  if (!drag) return; const r = $('edImg').getBoundingClientRect(), it = selItem(), dx = (e.clientX - drag.x)/r.width, dy = (e.clientY - drag.y)/r.height, c = drag.c;
+  if (drag.mode === 'move') { crop.x = clamp(c.x + dx, 0, 1 - c.w); crop.y = clamp(c.y + dy, 0, 1 - c.h); }
+  else { const k = ratio(); crop.w = clamp(c.w + dx, .04, 1 - c.x);
+    if (k) { crop.h = crop.w*it.src.width/(k*it.src.height); if (crop.h > 1 - c.y) { crop.h = 1 - c.y; crop.w = crop.h*k*it.src.height/it.src.width; } }
+    else crop.h = clamp(c.h + dy, .04, 1 - c.y); }
+  paintBox();
+});
+const endDrag = () => { if (drag) { drag = null; schedule(); } };
+$('box').addEventListener('pointerup', endDrag); $('box').addEventListener('pointercancel', endDrag);
+$('box').addEventListener('keydown', e => {
+  const m = {ArrowLeft:[-.01,0], ArrowRight:[.01,0], ArrowUp:[0,-.01], ArrowDown:[0,.01]}[e.key]; if (!m) return; e.preventDefault();
+  crop.x = clamp(crop.x + m[0], 0, 1 - crop.w); crop.y = clamp(crop.y + m[1], 0, 1 - crop.h); paintBox(); schedule();
+});
+
+/* ---------- colour picker ---------- */
+$('edImg').addEventListener('click', e => {
+  if (tool.stage !== 'pick') return; const it = selItem(); if (!it) return;
+  if (!it.full) it.full = draw(it.src);
+  const r = e.target.getBoundingClientRect(), x = Math.floor((e.clientX - r.left)/r.width*it.full.width), y = Math.floor((e.clientY - r.top)/r.height*it.full.height);
+  const d = it.full.getContext('2d').getImageData(clamp(x, 0, it.full.width - 1), clamp(y, 0, it.full.height - 1), 1, 1).data;
+  st.pick = hex(d[0], d[1], d[2]); st.pickRgb = 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')'; sync();
+});
+function palette(it){
+  if (!it.pal) {
+    const c = draw(it.src, {outW:64, outH:64}), d = c.getContext('2d').getImageData(0, 0, 64, 64).data, bins = {};
+    for (let i = 0; i < d.length; i += 4) { if (d[i+3] < 128) continue; const k = (d[i] >> 4) + ',' + (d[i+1] >> 4) + ',' + (d[i+2] >> 4); const b = bins[k] || (bins[k] = {n:0, r:0, g:0, b:0}); b.n++; b.r += d[i]; b.g += d[i+1]; b.b += d[i+2]; }
+    const pick = [];
+    for (const b of Object.values(bins).sort((a, z) => z.n - a.n)) {
+      const c3 = [b.r/b.n, b.g/b.n, b.b/b.n].map(Math.round);
+      if (pick.every(p => Math.abs(p[0]-c3[0]) + Math.abs(p[1]-c3[1]) + Math.abs(p[2]-c3[2]) > 60)) pick.push(c3);
+      if (pick.length === 8) break;
+    }
+    it.pal = pick.map(p => hex(...p));
+  }
+  const el = $('pal'); if (el) el.innerHTML = it.pal.map(h => `<button type="button" data-hex="${h}" style="background:${h}" aria-label="Copy ${h}"><span>${h.toUpperCase()}</span></button>`).join('');
+}
+
+/* ---------- processing & results ---------- */
+const schedule = () => { clearTimeout(timer); timer = setTimeout(process, 250); };
+function paintOut(o){
+  const li = document.createElement('li'); li.className = 'item';
+  if (o.error) {
+    li.innerHTML = '<div class="ph">!</div><div><div class="nm"></div><div class="meta err"></div></div>';
+    li.querySelector('.nm').textContent = o.name; li.querySelector('.meta').textContent = o.error;
+  } else if (o.text != null) {
+    li.classList.add('txt');
+    li.innerHTML = '<div><div class="nm"></div><div class="meta"></div><textarea readonly rows="3" aria-label="Output text"></textarea></div><button class="btn ghost" type="button">Copy</button>';
+    li.querySelector('.nm').textContent = o.name; li.querySelector('.meta').textContent = o.note || ''; li.querySelector('textarea').value = o.text;
+    li.querySelector('button').addEventListener('click', e => copy(o.text, e.currentTarget));
+  } else {
+    o.url = URL.createObjectURL(o.blob);
+    const pic = VIEWABLE.includes(o.blob.type) ? o.url : o.thumb;
+    li.innerHTML = (pic ? '<img alt="">' : '<div class="ph"></div>') + '<div><div class="nm"></div><div class="meta"></div><div class="bar"><i></i></div></div><a class="btn ghost">Download</a>';
+    if (pic) li.querySelector('img').src = pic; else li.querySelector('.ph').textContent = o.label || EXT[o.blob.type]?.toUpperCase() || 'FILE';
+    li.querySelector('.nm').textContent = o.name;
+    const meta = li.querySelector('.meta'), after = o.blob.size, bar = li.querySelector('.bar');
+    if (o.before) {
+      const pct = Math.round((1 - after/o.before)*100);
+      meta.innerHTML = '<span></span> → <b></b> <span class="pct"></span>';
+      const s = meta.querySelectorAll('span,b'); s[0].textContent = fmtSize(o.before); s[1].textContent = fmtSize(after);
+      s[2].textContent = pct > 0 ? '−' + pct + '%' : pct < 0 ? '+' + (-pct) + '%' : 'same size';
+      bar.firstChild.style.width = Math.max(0, pct) + '%';
+    } else { meta.innerHTML = '<b></b>'; meta.firstChild.textContent = fmtSize(after); bar.remove(); }
+    const extra = [o.w && o.h ? o.w + ' × ' + o.h + ' px' : '', o.note || ''].filter(Boolean).join(' · ');
+    if (extra) { meta.appendChild(document.createElement('br')); meta.appendChild(document.createTextNode(extra)); }
+    const a = li.querySelector('a'); a.href = o.url; a.download = o.name;
+  }
+  list.appendChild(li);
+}
+function summary(busy){
+  const files = outs.filter(o => o.blob), texts = outs.filter(o => o.text != null), big = $('big'), all = $('all');
+  if (tool.id === 'compress' && files.length) {
+    const b = files.reduce((s, o) => s + (o.before || 0), 0), a = files.reduce((s, o) => s + o.blob.size, 0);
+    big.textContent = Math.max(0, Math.round((1 - a/b)*100)) + '%';
+    $('sumTxt').textContent = files.length + (files.length === 1 ? ' image: ' : ' images: ') + fmtSize(b) + ' → ' + fmtSize(a) + ' (saved ' + fmtSize(Math.max(0, b - a)) + ')';
+  } else {
+    const n = files.length + texts.length; big.textContent = n ? n + (n === 1 ? ' file' : ' files') : tool.id === 'compress' ? '0%' : '0 files';
+    $('sumTxt').textContent = !items.length ? 'Add images to get started.' : n ? (files.length ? 'Ready: ' + fmtSize(files.reduce((s, o) => s + o.blob.size, 0)) + ' in total' : 'Ready to copy') : busy ? '' : 'Nothing to show yet.';
+  }
+  if (busy) $('sumTxt').textContent = 'Working…';
+  all.disabled = !files.length; all.textContent = files.length > 1 ? 'Download all (ZIP)' : 'Download';
+  all.hidden = !files.length && texts.length > 0;
+  $('ad-top').style.display = $('ad-top').children.length && files.length ? 'block' : 'none';
+}
+async function process(){
+  const my = ++seq; outs.forEach(o => o.url && URL.revokeObjectURL(o.url)); outs = []; list.innerHTML = '';
+  $('res').hidden = tool.scope === 'none';
+  const ready = items.filter(i => i.src), bad = items.filter(i => i.error);
+  const push = r => { for (const o of [].concat(r)) { outs.push(o); paintOut(o); } };
+  bad.forEach(i => push({name:i.file.name, error:i.error}));
+  if (!ready.length || tool.scope === 'none') { summary(); return; }
+  summary(true);
+  const safe = async (fn, name) => { try { return await fn(); } catch(e) { return {name, error:e.message || 'Something went wrong'}; } };
+  if (tool.scope === 'each') { for (const it of ready) { const r = await safe(() => tool.run(it), it.file.name); if (my !== seq) return; push(r); } }
+  else if (tool.scope === 'all') { const r = await safe(() => tool.run(ready), 'PDF'); if (my !== seq) return; push(r); }
+  else { const it = selItem(); const r = await safe(() => tool.run(it), it.file.name); if (my !== seq) return; push(r); }
+  summary();
+}
+$('all').addEventListener('click', async () => {
+  const files = outs.filter(o => o.blob); if (!files.length) return;
+  if (files.length === 1) { download(files[0].url, files[0].name); return; }
+  const btn = $('all'); btn.disabled = true; btn.textContent = 'Zipping…';
+  try {
+    await lib(ZIP_LIB); const zip = new window.JSZip(), used = {};
+    for (const o of files) { let n = o.name; if (used[n]) { const i = n.lastIndexOf('.'); n = n.slice(0, i) + '-' + (++used[o.name]) + n.slice(i); } else used[n] = 1; zip.file(n, o.blob); }
+    const blob = await zip.generateAsync({type:'blob'}), u = URL.createObjectURL(blob);
+    download(u, 'pixshrink-' + tool.id + '.zip'); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch(e) { files.forEach((o, i) => setTimeout(() => download(o.url, o.name), i*300)); }
+  summary();
+});
+
+/* ---------- routing ---------- */
+function setTool(id){
+  tool = T.find(t => t.id === id) || T[0];
+  for (const a of $('tabs').children) { if (a.dataset.id === tool.id) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({block:'nearest', inline:'nearest'}); } else a.removeAttribute('aria-current'); }
+  $('h1').textContent = tool.h1; $('lede').textContent = tool.lede + ' Nothing is uploaded.';
+  document.title = tool.title + ' – Free | PixShrink';
+  panel.innerHTML = '<h2>Settings</h2>' + tool.panel();
+  sync(); stage(); process();
+}
+$('tabs').innerHTML = T.map(t => `<a href="#${t.id}" data-id="${t.id}">${t.nav}</a>`).join('');
+$('grid').innerHTML = T.map(t => `<a href="#${t.id}"><b>${t.nav}</b><span>${t.lede}</span></a>`).join('');
+const route = () => { const h = location.hash.slice(1), ok = T.some(t => t.id === h); if (h && !ok) { if (!tool) setTool('compress'); return; } setTool(h || 'compress'); if (h) window.scrollTo({top:0}); };
+window.addEventListener('hashchange', route);
+(async () => {
+  try { const b = await toBlob(canvas(2, 2), 'image/avif', .5); avifOK = !!b && b.type === 'image/avif'; } catch(e) {}
+  route();
+})();
+}
+</script>
+</body>
+</html>
